@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from abc import ABC, abstractmethod
+from typing import Any
 
 
 class InferenceRequest(BaseModel):
@@ -8,6 +9,7 @@ class InferenceRequest(BaseModel):
     temperature: float
     max_tokens: int
     top_p: float
+    stream: bool = False
 
 
 class InferenceProvider(BaseModel):
@@ -24,7 +26,7 @@ class InferenceProvider(BaseModel):
         pass
 
     @abstractmethod
-    def stream(self):
+    def stream(self, payload: dict[str, Any]) -> InferenceRespense:
         pass
 
     @abstractmethod

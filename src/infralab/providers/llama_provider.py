@@ -76,6 +76,8 @@ class LlamaCppProvider(InferenceProvider):
             InferenceRespense
         """
         payload = self._build_payload(request, stream)
+        if stream:
+            return self.stream(payload)
         with httpx.Client(base_url=self.base_url,
             timeout=self.timeout) as client:
             response = client.post(self.GENERATE_ENDPOINT, json=payload)
@@ -83,8 +85,14 @@ class LlamaCppProvider(InferenceProvider):
 
         return self._parse_response(response.json())
 
-    def stream(self):
-        pass
+    def stream(self, payload: dict[str, Any]) -> InferenceRespense:
+        """streams the tokens generation output with the flag stream"""
+        with httpx.Client(base_url=self.base_url,
+            timeout=self.timeout) as client:
+                response = client.post(self.GENERATE_ENDPOINT, json=payload)
+                response.raise_for_status()
+
+        return self._parse_response(response.json())
 
     def list_models(self):
         pass
