@@ -1,0 +1,40 @@
+# Python and uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.uv-cache/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.pem
+
+# Tests and code quality
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local model weights and runtime data
+*.gguf
+*.safetensors
+.cache/
+*.log
+*.sqlite3
+*.sqlite3-*
+/benchmark-results/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

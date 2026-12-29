@@ -2,6 +2,8 @@ from pydantic import BaseModel
 from abc import ABC, abstractmethod
 from typing import Any
 
+from typing_extensions import Iterator
+
 
 class InferenceRequest(BaseModel):
     modelID: str
@@ -22,11 +24,11 @@ class InferenceProvider(BaseModel):
     http_client: str
 
     @abstractmethod
-    def generate(self, request: InferenceRequest, stream: bool) -> InferenceRespense:
+    def generate(self, request: InferenceRequest) -> InferenceRespense:
         pass
 
     @abstractmethod
-    def stream(self, payload: dict[str, Any]) -> InferenceRespense:
+    def stream(self, request: InferenceRequest) -> Iterator[str]:
         pass
 
     @abstractmethod

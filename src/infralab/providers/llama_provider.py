@@ -2,6 +2,9 @@ from infralab.schema.schema_models import InferenceRequest
 from infralab.schema.schema_models import (InferenceProvider, InferenceRespense)
 import httpx
 from typing import ClassVar, Any
+import json
+
+from typing_extensions import Iterator
 
 
 class LlamaCppProvider(InferenceProvider):
@@ -25,7 +28,7 @@ class LlamaCppProvider(InferenceProvider):
     MODELS_ENDPOINT: ClassVar[str] = "/v1/models"
 
     def _build_payload(self,
-        request: InferenceRequest, stream: bool) -> dict[str, Any]:
+        request: InferenceRequest) -> dict[str, Any]:
         """
         Build the payload for the text generation.
 
@@ -45,7 +48,6 @@ class LlamaCppProvider(InferenceProvider):
         """
         payload = request.model_dump(exclude_none=True)
         payload['model'] = payload.pop('modelID')
-        payload['stream'] = stream
         return payload
 
     def _parse_response(self, response: dict[str, Any]) -> InferenceRespense:
@@ -65,7 +67,7 @@ class LlamaCppProvider(InferenceProvider):
             finish_reason=finish_reason
         )
 
-    def generate(self, request: InferenceRequest, stream: bool=False) -> InferenceRespense:
+    def generate(self, request: InferenceRequest) -> InferenceRespense:
         """
         Generate the content
 
@@ -75,9 +77,7 @@ class LlamaCppProvider(InferenceProvider):
         Return:
             InferenceRespense
         """
-        payload = self._build_payload(request, stream)
-        if stream:
-            return self.stream(payload)
+        payload = self._build_payload(request)
         with httpx.Client(base_url=self.base_url,
             timeout=self.timeout) as client:
             response = client.post(self.GENERATE_ENDPOINT, json=payload)
@@ -85,14 +85,34 @@ class LlamaCppProvider(InferenceProvider):
 
         return self._parse_response(response.json())
 
-    def stream(self, payload: dict[str, Any]) -> InferenceRespense:
+    def _parse_stream_response(self, response: Any):
+        for line in response.iter_lines():
+            l = line.removeprefix('data: ').strip('\n')
+            if l == "[DONE]":
+                break
+            else:
+                if not l:
+                    continue
+                to_json = json.loads(l)
+                if 'content' not in to_json['choices'][0]['delta']:
+                    continue
+                content = to_json['choices'][0]['delta']['content']
+                yield content
+
+    def stream(self, request: InferenceRequest) -> Iterator[str]:
         """streams the tokens generation output with the flag stream"""
+        if request.stream is not True:
+            raise ValueError("stream flag should be True")
+        payload = self._build_payload(request)
         with httpx.Client(base_url=self.base_url,
             timeout=self.timeout) as client:
-                response = client.post(self.GENERATE_ENDPOINT, json=payload)
-                response.raise_for_status()
-
-        return self._parse_response(response.json())
+                with client.stream(
+                    'POST',
+                    self.GENERATE_ENDPOINT,
+                    json=payload
+                ) as response:
+                    response.raise_for_status()
+                    yield from self._parse_stream_response(response)
 
     def list_models(self):
         pass

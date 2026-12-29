@@ -1,3 +1,5 @@
+from operator import truediv
+
 from infralab.schema.schema_models import (InferenceProvider, InferenceRequest)
 from infralab.providers.llama_provider import LlamaCppProvider
 
@@ -11,7 +13,8 @@ def main():
         messages=messages,
         temperature=0.6,
         max_tokens=1024,
-        top_p=0.75
+        top_p=0.75,
+        stream=True
     )
 
     llama_adapter = LlamaCppProvider(
@@ -21,8 +24,10 @@ def main():
         http_client=''
     )
 
-    generation_response = llama_adapter.generate(request, stream=False)
-    print(generation_response.model_dump(exclude_none=True))
+    # streaming
+    for chunk in llama_adapter.stream(request):
+        print(chunk, end="", flush=True)
+    # print(generation_response.model_dump(exclude_none=True))
 
 
 if __name__ == "__main__":
