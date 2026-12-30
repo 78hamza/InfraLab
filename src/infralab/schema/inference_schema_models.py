@@ -39,7 +39,7 @@ class InferenceProvider(BaseModel):
         pass
 
     @abstractmethod
-    def health_check(self):
+    def health_check(self) -> bool:
         pass
 
 class InferenceResponse(BaseModel):
