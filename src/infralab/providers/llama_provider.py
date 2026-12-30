@@ -120,29 +120,34 @@ class LlamaCppProvider(InferenceProvider):
                     response.raise_for_status()
                     yield from self._parse_stream_response(response)
 
-    def _parse_models(self, models_data: dict[str, Any]) -> Model:
-        id = models_data['id']
-        owned_by = models_data['owned_by']
-        loading_status = models_data['status']['value']
-        input_modalities = models_data['architecture']['input_modalities']
-        output_modalities = models_data['architecture']['output_modalities']
-        context_length = models_data['context_length']
+    def _parse_models(self, models_data: list[dict[str, Any]]) -> list[Model]:
+        models: list[Model] = []
 
-        return Model(
-            id=id,
-            owned_by=owned_by,
-            loading_status=loading_status,
-            input_modalities=input_modalities,
-            output_modalities=output_modalities,
-            context_length=context_length
-        )
+        for i in models_data:
+            id = i['id']
+            owned_by = i['owned_by']
+            loading_status = i['status']['value']
+            input_modalities = i['architecture']['input_modalities']
+            output_modalities = i['architecture']['output_modalities']
+            context_length = i['context_length']
 
-    def list_models(self) -> Model:
+            models.append(Model(
+                id=id,
+                owned_by=owned_by,
+                loading_status=loading_status,
+                input_modalities=input_modalities,
+                output_modalities=output_modalities,
+                context_length=context_length
+            ))
+
+        return models
+
+    def list_models(self) -> list[Model]:
         """
         List models available
 
         Return:
-            Model pydantic objects
+            list of Model pydantic objects
         """
         with httpx.Client(base_url=self.base_url,
             timeout=self.timeout) as client:

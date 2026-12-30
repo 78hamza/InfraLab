@@ -35,7 +35,7 @@ class InferenceProvider(BaseModel):
         pass
 
     @abstractmethod
-    def list_models(self) -> Model:
+    def list_models(self) -> list[Model]:
         pass
 
     @abstractmethod

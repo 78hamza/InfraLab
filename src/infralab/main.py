@@ -32,7 +32,9 @@ def main():
     # list models
     models = llama_adapter.list_models()
     print("Models:\n")
-    print(models.model_dump())
+    for m in models:
+        print(m.model_dump())
+        print()
 
     check_health = llama_adapter.health_check()
     print(f"health: {check_health}")
