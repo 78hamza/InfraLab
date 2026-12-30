@@ -5,6 +5,9 @@ from typing import Any
 from typing_extensions import Iterator
 
 
+from infralab.schema.llm_models_schema import Model
+
+
 class InferenceRequest(BaseModel):
     modelID: str
     messages: list[dict[str, str]]
@@ -24,7 +27,7 @@ class InferenceProvider(BaseModel):
     http_client: str
 
     @abstractmethod
-    def generate(self, request: InferenceRequest) -> InferenceRespense:
+    def generate(self, request: InferenceRequest) -> InferenceResponse:
         pass
 
     @abstractmethod
@@ -32,14 +35,14 @@ class InferenceProvider(BaseModel):
         pass
 
     @abstractmethod
-    def list_models(self):
+    def list_models(self) -> Model:
         pass
 
     @abstractmethod
     def health_check(self):
         pass
 
-class InferenceRespense(BaseModel):
+class InferenceResponse(BaseModel):
     text: str
     model: str
     token_counts: dict[str, int]
