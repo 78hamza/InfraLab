@@ -150,7 +150,7 @@ class LlamaCppProvider(InferenceProvider):
             response.raise_for_status()
 
             models_data = response.json()
-            return self._parse_models(models_data)
+            return self._parse_models(models_data['data'])
 
     def health_check(self) -> bool:
         """
