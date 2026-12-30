@@ -1,5 +1,11 @@
-from infralab.schema.schema_models import InferenceRequest
-from infralab.schema.schema_models import (InferenceProvider, InferenceRespense)
+from infralab.schema.inference_schema_models import (
+    InferenceRequest,
+    InferenceProvider,
+    InferenceResponse
+)
+from infralab.schema.llm_models_schema import Model
+
+
 import httpx
 from typing import ClassVar, Any
 import json
@@ -50,7 +56,7 @@ class LlamaCppProvider(InferenceProvider):
         payload['model'] = payload.pop('modelID')
         return payload
 
-    def _parse_response(self, response: dict[str, Any]) -> InferenceRespense:
+    def _parse_response(self, response: dict[str, Any]) -> InferenceResponse:
         text = response['choices'][0]['message']['content']
         model = response['model']
         token_counts = {
@@ -60,14 +66,14 @@ class LlamaCppProvider(InferenceProvider):
         }
         finish_reason = response['choices'][0]['finish_reason']
 
-        return InferenceRespense(
+        return InferenceResponse(
             text=text,
             model=model,
             token_counts=token_counts,
             finish_reason=finish_reason
         )
 
-    def generate(self, request: InferenceRequest) -> InferenceRespense:
+    def generate(self, request: InferenceRequest) -> InferenceResponse:
         """
         Generate the content
 
@@ -114,11 +120,49 @@ class LlamaCppProvider(InferenceProvider):
                     response.raise_for_status()
                     yield from self._parse_stream_response(response)
 
-    def list_models(self):
+    def _parse_models(self, models_data: dict[str, Any]) -> Model:
+        id = models_data['id']
+        owned_by = models_data['owned_by']
+        loading_status = models_data['status']['value']
+        input_modalities = models_data['architecture']['input_modalities']
+        output_modalities = models_data['architecture']['output_modalities']
+        context_length = models_data['context_length']
+
+        return Model(
+            id=id,
+            owned_by=owned_by,
+            loading_status=loading_status,
+            input_modalities=input_modalities,
+            output_modalities=output_modalities,
+            context_length=context_length
+        )
+
+    def list_models(self) -> Model:
         """
         List models available
 
+        Return:
+            Model pydantic objects
         """
+        with httpx.Client(base_url=self.base_url,
+            timeout=self.timeout) as client:
+            response = client.get(self.MODELS_ENDPOINT)
+            response.raise_for_status()
 
-    def health_check(self):
-        pass
+            models_data = response.json()
+            return self._parse_models(models_data)
+
+    def health_check(self) -> bool:
+        """
+        Checking health of the model.
+
+        Return:
+            bool
+        """
+        with httpx.Client(base_url=self.base_url,
+            timeout=self.timeout) as client:
+                response = client.get(self.HEALTH_ENDPOINT)
+                response.raise_for_status()
+
+                status = response.json()
+                return status['status'].lower() == 'ok'

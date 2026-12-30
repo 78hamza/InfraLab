@@ -1,6 +1,6 @@
 from operator import truediv
 
-from infralab.schema.schema_models import (InferenceProvider, InferenceRequest)
+from infralab.schema.inference_schema_models import (InferenceProvider, InferenceRequest)
 from infralab.providers.llama_provider import LlamaCppProvider
 
 def main():
@@ -25,9 +25,17 @@ def main():
     )
 
     # streaming
-    for chunk in llama_adapter.stream(request):
-        print(chunk, end="", flush=True)
+    # for chunk in llama_adapter.stream(request):
+    #     print(chunk, end="", flush=True)
     # print(generation_response.model_dump(exclude_none=True))
+
+    # list models
+    models = llama_adapter.list_models()
+    print("Models:\n")
+    print(models.model_dump())
+
+    check_health = llama_adapter.health_check()
+    print(f"health: {check_health}")
 
 
 if __name__ == "__main__":
