@@ -115,7 +115,10 @@ class LlamaCppProvider(InferenceProvider):
                     yield from self._parse_stream_response(response)
 
     def list_models(self):
-        pass
+        """
+        List models available
+
+        """
 
     def health_check(self):
         pass
