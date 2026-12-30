@@ -127,8 +127,8 @@ class LlamaCppProvider(InferenceProvider):
             id = i['id']
             owned_by = i['owned_by']
             loading_status = i['status']['value']
-            input_modalities = i['architecture']['input_modalities']
-            output_modalities = i['architecture']['output_modalities']
+            input_modalities = i['architecture']['input_modalities'][0]
+            output_modalities = i['architecture']['output_modalities'][0]
             context_length = i['context_length']
 
             models.append(Model(
