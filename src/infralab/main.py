@@ -1,5 +1,3 @@
-from operator import truediv
-
 from infralab.schema.inference_schema_models import (InferenceProvider, InferenceRequest)
 from infralab.providers.llama_provider import LlamaCppProvider
 

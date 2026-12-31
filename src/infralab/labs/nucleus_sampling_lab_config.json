@@ -1,0 +1,13 @@
+{
+  "modelID": "bartowski/Llama-3.2-1B-Instruct-GGUF:Q4_K_M",
+  "messages": [
+    {
+      "role": "user",
+      "content": "tell me a story of humans in 2100, without spelling human and in three lines."
+    }
+  ],
+  "temperature": 0.8,
+  "max_tokens": 32,
+  "top_p": [0.1, 0.5, 0.9, 1.0],
+  "stream": "false"
+}
